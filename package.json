@@ -11,7 +11,7 @@
     "queries": "node queries.js"
   },
   "dependencies": {
-    "express": "^4.19.2",
+    "express": "^4.22.1",
     "mysql2": "^3.9.7"
   }
 }

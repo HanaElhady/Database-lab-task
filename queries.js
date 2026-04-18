@@ -79,18 +79,75 @@ const [updateResult] = await pool.query(`
 `);
 console.log(`  Updated ${updateResult.affectedRows} person(s) email(s).`);
 
-
 // ======================================== TASK =============================================================
+
 // 1- Show persons who are enrolled in more than 2 courses, display their full name and course count
 
+console.log('\n── QUERY 6: persons who are enrolled in more than 2 courses: ──');
+
+    const [courses] = await pool.query(`
+        SELECT 
+            CONCAT(p.fName, ' ', p.lName) AS full_name, 
+            COUNT(c.idcourse) AS course_count 
+        FROM person p
+        JOIN course c ON p.idperson = c.person_idperson 
+        GROUP BY p.idperson
+        HAVING course_count > 2
+    `);
+    console.table(courses);
+
 // 2- list each distinct country and the number of persons in it, only show countries with more than 2 persons
- 
+
+console.log('\n── QUERY 7: Countries with more than 2 residents ──');
+    const [countries] = await pool.query(`
+        SELECT country, COUNT(idperson) AS residents_count 
+        FROM person
+        GROUP BY country
+        HAVING residents_count > 2
+    `);
+    console.table(countries);
+
+
 // 3- Update the email of all persons who have at least one project, set it to their firstName + lastName + '@company.com
 
+console.log('\n── QUERY 8: Updating emails for persons with projects ──');
+    const [updateEmail] = await pool.query(`
+        UPDATE person 
+        SET Email = CONCAT(fName, lName, '@company.com')
+        WHERE idperson IN (SELECT DISTINCT person_idperson FROM project)
+    `);
+    console.log(`Updated ${updateEmail.affectedRows} emails.`);
+
+ 
 // 4- Delete all courses that belong to persons from a specific country
 
+console.log('\n── QUERY 9: Deleting courses for UK residents ──');
+    const [deleteResult] = await pool.query(`
+        DELETE c FROM course c
+        JOIN person p ON c.person_idperson = p.idperson
+        WHERE p.country = 'UK'
+    `);
+    console.log(`Deleted ${deleteResult.affectedRows} courses.`);
+
+
+ 
 // 5- Show each country and the average number of languages spoken by persons from that country, only show countries where the average is more than 1
 
+console.log('\n── QUERY 10: Average languages per country (> 1) ──');
+    const [avgLangs] = await pool.query(`
+        SELECT country, AVG(lang_count) AS avg_languages
+        FROM (
+            SELECT p.country, p.idperson, COUNT(l.idlanguage) AS lang_count
+            FROM person p
+            JOIN language l ON p.idperson = l.person_idperson
+            GROUP BY p.idperson
+        ) AS subquery
+        GROUP BY country
+        HAVING avg_languages > 1
+    `);
+    console.table(avgLangs);
+
+console.log(`Total count: ${avgLangs.length} countries found.`);
 
   await pool.end();
 }
