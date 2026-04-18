@@ -114,6 +114,3 @@ npm run queries
 | `Access denied` | Wrong `user` / `password` in **`db.js`** |
 | Duplicate email error | **`Email`** is `UNIQUE` on `person`; use another email or clear the table in Workbench |
 
-
-# Database-lab-task
-# Database-lab-task
