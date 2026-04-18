@@ -115,3 +115,5 @@ npm run queries
 | Duplicate email error | **`Email`** is `UNIQUE` on `person`; use another email or clear the table in Workbench |
 
 
+# Database-lab-task
+# Database-lab-task
